@@ -68,13 +68,13 @@ public final class WindowsTrashManager implements ITrashManager
         return items;
     }
 
-    // TODO метод executePowerShell здесь не к месту. Нужно проверить, правильно ли сработал переход на метод из integrationService
+    // TODO Нужно проверить, правильно ли сработал переход на метод из integrationService
     @Override
     public boolean restoreItem(TrashItem item)
     {
         String path = item.getTrashFile().getPath().replace("'", "''");
         String script = String.format(RESTORE_SCRIPT, path);
-        return AppContext.getIntegrationService().runCommandAndWait("powershell.exe", script);
+        return AppContext.getIntegrationService().runCommandAndWait("powershell.exe", "-Command", script);
         //return executePowerShell(script);
     }
 
