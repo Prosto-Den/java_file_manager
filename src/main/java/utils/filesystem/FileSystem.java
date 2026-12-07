@@ -21,6 +21,7 @@ import events.PathChangedEvent;
 import models.StringKeys;
 import utils.i18n.LanguageManager;
 import utils.logger.CustomLogger;
+import utils.Pair;
 
 /**
  * Класс для работы с файловой системой
@@ -228,22 +229,27 @@ public final class FileSystem
 
     /**
      * Создать папку в текущей директории
-     * @return true, если папку удалось создать, иначе false
+     * @return объект Pair<Boolean, Path> в котором в поле first лежит результат выполнения 
+     * операции (true - директория успешно создана, false - создать директорию не вышло), 
+     * а в поле second - путь к директории
      */
-    public boolean createFolderInCurrentDirectory()
+    public Pair<Boolean, Path> createFolderInCurrentDirectory()
     {
         String folderName = AppContext.getLanguageManager().getString(StringKeys.NEW_FOLDER_NAME);
-        return FileSystemUtils.createDir(buildPath(buildFileName(folderName, "")));
+        Path path = buildPath(buildFileName(folderName, ""));
+        return Pair.of(FileSystemUtils.createDir(path), path);
     }
 
     /**
      * Создать текстовый файл в текущей директории
-     * @return true, если файл удалось создать, иначе false
+     * @return объект Pair<Boolean, Path> в котором в полеп first лежит результат выполнения 
+     * операции (true - файл успешно создан, false - создать файл не вышло), а в поле second - путь к файлу
      */
-    public boolean createTextFileInCurrentDirectory()
+    public Pair<Boolean, Path> createTextFileInCurrentDirectory()
     {
         String fileName = AppContext.getLanguageManager().getString(StringKeys.NEW_TEXT_FILE_NAME);
-        return FileSystemUtils.createFile(buildPath(buildFileName(fileName, ".txt")));
+        Path path = buildPath(buildFileName(fileName, ".txt"));
+        return Pair.of(FileSystemUtils.createFile(path), path);
     }
 
     /**

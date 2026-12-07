@@ -1,9 +1,5 @@
 package widgets;
 
-import events.EventBus;
-import events.LocaleChangedEvent;
-import events.FileSystemChanged;
-import events.PathChangedEvent;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
@@ -42,7 +38,7 @@ import widgets.interfaces.ITranslatable;
 import javafx.scene.Node;
 import utils.Converter;
 import utils.filesystem.*;
-import events.FileFilterEvent;
+import events.*;
 
 /**
  * Класс панели. Отображает содержимое директории
@@ -61,15 +57,13 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
     private final StringProperty dirNameProperty; // проперти с именем файла
     private ObservableList<FileData> tableData; // для работы фильтрации придётся сохранять изначальный список файлов
 
+    private Path newFilePath = null;
+
     /**
      * Класс контекста для панели. Служит для передачи данных от панели к контекстному меню
      */
     public final class PanelMenuContext extends IContextMenuConfig
     {
-        public PanelMenuContext()
-        {
-        }
-
         // TODO переработать на работу с несколькими файлами
         @Override
         public void executeAction(String actionID)
@@ -173,6 +167,10 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
                 });
             }
         });
+        EventBus.subscribe(ExpectNewFileEvent.class, this, event -> {
+            if (fileSystemId.equals(event.getFileSystemId()))
+                newFilePath = event.getPathToFile();
+        });
     }
 
     /**
@@ -255,6 +253,22 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             FilteredList<FileData> filteredList = new FilteredList<>(tableData, p -> true);
             setItems(filteredList);
             refresh();
+            
+            // после обновления таблицы выделяем только что созданный файл, если такой есть
+            if (newFilePath != null)
+            {
+                FileData file = getItems().filtered(item -> {
+                    return item.filePath().equals(newFilePath);
+                }).getFirst();
+
+                if (file != null)
+                {
+                    scrollTo(file);
+                    getSelectionModel().select(file);
+                    requestFocus();
+                }
+                newFilePath = null;
+            }
         }
     }
 
