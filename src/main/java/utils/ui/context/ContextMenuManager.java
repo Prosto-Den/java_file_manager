@@ -30,21 +30,13 @@ public final class ContextMenuManager
         return panelContextMenu;
     }
 
+    /**
+     * Создать контекстное меню для корзины
+     * @return контекстное менб для корзины
+     */
     public ContextMenu createTrashContextMenu()
     {
         return loadContextMenuLayout(TRASH_CONTEXT_MENU);
-    }
-
-    /**
-     * Установить пользовательские данные всем объектам в контекстном меню
-     * @param menu контекстное меню
-     * @param userData пользовательские данные
-     */
-    private void setUserData(ContextMenu menu, Object userData)
-    {
-        for (MenuItem item : menu.getItems())
-            if (!(item instanceof SeparatorMenuItem))
-                item.setUserData(userData);
     }
 
     /**
@@ -105,5 +97,17 @@ public final class ContextMenuManager
             System.err.println("Не удалось загрузить контекстное меню панели :(");
             return null;
         }
+    }
+
+    /**
+     * Установить пользовательские данные всем кликабельным объектам в контекстном меню
+     * @param menu контекстное меню
+     * @param userData пользовательские данные
+     */
+    private void setUserData(ContextMenu menu, Object userData)
+    {
+        for (MenuItem item : menu.getItems())
+            if (!(item instanceof SeparatorMenuItem))
+                item.setUserData(userData);
     }
 }

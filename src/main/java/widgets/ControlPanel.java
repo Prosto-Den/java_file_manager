@@ -28,6 +28,8 @@ import types.OSType;
 import widgets.interfaces.IWidget;
 import widgets.interfaces.ITranslatable;
 import events.FileFilterEvent;
+import utils.Pair;
+import events.ExpectNewFileEvent;
 
 /**
  * Панель с элементами управления для текущей директории
@@ -114,7 +116,9 @@ public final class ControlPanel extends HBox implements IWidget, ITranslatable
     @FXML
     private void onCreateFolderItemClick()
     {
-        getFileSystem().createFolderInCurrentDirectory();
+        Pair<Boolean, Path> pair = getFileSystem().createFolderInCurrentDirectory();
+        if (pair.first())
+            EventBus.publish(new ExpectNewFileEvent(fileSystemId, pair.second()));
     }
 
     /**
@@ -123,7 +127,9 @@ public final class ControlPanel extends HBox implements IWidget, ITranslatable
     @FXML
     private void onCreateTextFileItemClick()
     {
-        getFileSystem().createTextFileInCurrentDirectory();
+        Pair<Boolean, Path> pair = getFileSystem().createTextFileInCurrentDirectory();
+        if (pair.first())
+            EventBus.publish(new ExpectNewFileEvent(fileSystemId, pair.second()));
     }
 
     /**
