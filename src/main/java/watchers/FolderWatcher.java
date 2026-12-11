@@ -28,7 +28,7 @@ public class FolderWatcher implements Runnable
     private final Path directory;
     private WatchService watchService;
     private volatile boolean isRunning = true;
-    private final CustomLogger logger = new CustomLogger(FolderWatcher.class.getName());
+    private static final CustomLogger logger = new CustomLogger(FolderWatcher.class.getName());
 
     public FolderWatcher(UUID fileSystemId, Path directory)
     {
@@ -67,22 +67,31 @@ public class FolderWatcher implements Runnable
                 }
                 catch (ClosedWatchServiceException ex)
                 {
-                    logger.info("Сервис закрыт программно. Остановка мониторинга для: " + directory);
+                    logger.info("Сервис закрыт программно. Остановка мониторинга для: {0}", directory.toString());
                     break;
                 }
                 catch (InterruptedException ex)
                 {
-                    logger.info("Мониторинг для папки " + directory.toString() + " прерван");
+                    logger.info("Мониторинг для папки {0} прерван", directory.toString());
                     break;
                 }
 
                 for (WatchEvent<?> event : key.pollEvents())
                 {
                     WatchEvent.Kind<?> kind = event.kind();
+
                     if (kind == StandardWatchEventKinds.OVERFLOW)
                         continue;
-                
-                    EventBus.publish(new FileSystemChanged(fileSystemId));
+                    else
+                    {
+                        if (kind == StandardWatchEventKinds.ENTRY_CREATE)
+                        {
+                            Path filename = (Path) event.context();
+                            EventBus.publish(new FileSystemChanged(fileSystemId, filename));
+                        }
+                        else
+                            EventBus.publish(new FileSystemChanged(fileSystemId, null));
+                    }
 
                     break;
                 }
@@ -96,7 +105,7 @@ public class FolderWatcher implements Runnable
             cleanup();
         }
 
-        logger.info("[Watcher]: Поток полностью завершил работу для папки: " + directory);
+        logger.info("[Watcher]: Поток полностью завершил работу для папки: {0}", directory.toString());
     }
 
     /**

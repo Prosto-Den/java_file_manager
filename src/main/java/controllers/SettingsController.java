@@ -9,14 +9,15 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
-import models.AppSettings;
 import models.Language;
 import models.StringKeys;
+import models.AppSettings.SettingsData;
 import resourceHandler.IconSize;
 import resourceHandler.ResourceHandler;
 import settings.SettingsManager;
 import types.OSType;
 import utils.i18n.LanguageManager;
+import utils.logger.LoggerHelper;
 
 import java.net.URL;
 import java.util.ResourceBundle;
@@ -60,6 +61,16 @@ public class SettingsController implements Initializable, ITranslatable
     private Label linuxMoveToTrashCommandLabel; // надпись "Команда перемещения в корзину"
     @FXML
     private TextField moveToTrashTextField; // поле ввода команды для перемещеняи в корзину
+    @FXML
+    private Label developersSettingsTitle; // заголовок раздела "Для разработчиков"
+    @FXML
+    private Label loggerLevelsLabel; // надпись "Уровни логгирования"
+    @FXML
+    private ComboBox<String> loggerLevelsCombobox; // комбобокс с уровнями логгирования
+    @FXML
+    private Label loggerFilePathLabel; // надпись "Путь к файлу с логами"
+    @FXML
+    private TextField loggerFilePathTextField; // поле ввода пути к файлу с логами
 
     private Stage dialogStage; // диалог настроек. Нужно сохранить диалог здесь, чтобы работала кнопка "Отменить"
     private SettingsManager settingsManager;
@@ -89,17 +100,11 @@ public class SettingsController implements Initializable, ITranslatable
                 }
             }
         });
-
+    
         saveButton.setOnAction(event -> onSaveButtonClick());
         applyButton.setOnAction(event -> onApplyButtonClicked());
         cancelButton.setOnAction(event -> onCancelButtonClicked());
     }
-
-    /**
-     * Выставить диалог настроек в контроллер
-     * @param stage диалог настроек
-     * */
-    public void setStage(Stage stage) { dialogStage = stage; }
 
     /**
      * Инициализация контроллера и подготовка его к работе
@@ -115,6 +120,9 @@ public class SettingsController implements Initializable, ITranslatable
 
         localeBox.setItems(FXCollections.observableArrayList(this.languageManager.getAvailableLanguages()));
         localeBox.setValue(this.languageManager.getCurrentLanguage());
+
+        loggerLevelsCombobox.setValue(getSettings().loggerSettings.level);
+        loggerFilePathTextField.setText(getSettings().loggerSettings.path);
 
         if (OSType.is(OSType.LINUX))
         {
@@ -145,11 +153,23 @@ public class SettingsController implements Initializable, ITranslatable
      * */
     private void onApplyButtonClicked()
     {
-        AppSettings settings = settingsManager.getSettings();
+        SettingsData settings = getSettings();
+
         // сохраняем локаль
         Language value = localeBox.getValue();
-        settings.settings.locale = value.code();
+        settings.locale = value.code();
         languageManager.setCurrentLanguage(value);
+
+        // сохраняем настройки логгера
+        String loggerLevel = loggerLevelsCombobox.getValue();
+        String loggerFilePath = loggerFilePathTextField.getText();
+        // если уровень логгирования или путь к файлу изменились, необходимо перенастроить глобальный логгер
+        // для дочерних логгеров эти настройки применятся автоматически, т.к. они забирают их у главного
+        if (!settings.loggerSettings.level.equals(loggerLevel) || !settings.loggerSettings.path.equals(loggerFilePath))
+        {
+            settings.loggerSettings.level = loggerLevel;
+            LoggerHelper.initGlobalLogger(settings.loggerSettings);
+        }
 
         // сохраняем настройки Linux
         if (OSType.is(OSType.LINUX))
@@ -158,8 +178,8 @@ public class SettingsController implements Initializable, ITranslatable
             String linuxTerminal = terminalTextField.getText();
             String linuxOpenCommand = openCommandTextField.getText();
             
-            settings.settings.linuxCommands.console = linuxTerminal;
-            settings.settings.linuxCommands.open = linuxOpenCommand;
+            settings.linuxCommands.console = linuxTerminal;
+            settings.linuxCommands.open = linuxOpenCommand;
         }
     }
 
@@ -188,6 +208,9 @@ public class SettingsController implements Initializable, ITranslatable
         linuxUsedTerminalLabel.setText(languageManager.getString(StringKeys.SETTINGS_LINUX_USED_TERMINAL));
         linuxOpenCommandLabel.setText(languageManager.getString(StringKeys.SETTINGS_LINUX_OPEN_COMMAND));
         linuxMoveToTrashCommandLabel.setText(languageManager.getString(StringKeys.SETTINGS_LINUX_MOVE_TO_TRASH_COMMAND));
+        developersSettingsTitle.setText(languageManager.getString(StringKeys.SETTINGS_FOR_DEVELOPERS_TITLE));
+        loggerLevelsLabel.setText(languageManager.getString(StringKeys.SETTINGS_LOGGER_LEVELS_LABEL));
+        loggerFilePathLabel.setText(languageManager.getString(StringKeys.SETTINGS_LOGGER_FILE_PATH_LABEL));
     }
 
     // Приватные методы
@@ -195,7 +218,7 @@ public class SettingsController implements Initializable, ITranslatable
     /**
      * Выставить видимость для элементов управления настроек Linux
      * @param visible флаг видимости
-     * */
+     **/
     private void setLinuxControlsVisible(boolean visible)
     {
         linuxSettingsSeparator.setVisible(visible);
@@ -204,12 +227,21 @@ public class SettingsController implements Initializable, ITranslatable
 
     /**
      * Настроить элементы управления настроек Linux
-     * */
+     **/
     private void configureLinuxControls()
     {
-        AppSettings settings = settingsManager.getSettings();
-        terminalTextField.setText(settings.settings.linuxCommands.console);
-        openCommandTextField.setText(settings.settings.linuxCommands.open);
-        moveToTrashTextField.setText(settings.settings.linuxCommands.moveToTrash);
+        SettingsData settings = getSettings();
+        terminalTextField.setText(settings.linuxCommands.console);
+        openCommandTextField.setText(settings.linuxCommands.open);
+        moveToTrashTextField.setText(settings.linuxCommands.moveToTrash);
+    }
+
+    /**
+     * Получить настройки приложения
+     * @return настройки приложения
+     **/
+    private SettingsData getSettings()
+    {
+        return settingsManager.getSettings().settings;
     }
 }

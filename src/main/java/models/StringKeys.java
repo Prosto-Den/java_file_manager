@@ -51,6 +51,9 @@ public class StringKeys
     public static final String SETTINGS_LINUX_USED_TERMINAL = "settings.linux.used_terminal";
     public static final String SETTINGS_LINUX_OPEN_COMMAND = "settings.linux.open_command";
     public static final String SETTINGS_LINUX_MOVE_TO_TRASH_COMMAND = "settings.linux.move_to_trash_command";
+    public static final String SETTINGS_FOR_DEVELOPERS_TITLE = "settings.developers.title";
+    public static final String SETTINGS_LOGGER_LEVELS_LABEL = "settings.developers.logger_levels";
+    public static final String SETTINGS_LOGGER_FILE_PATH_LABEL = "settings.developers.logger_filepath_label";
 
     // элеменыт выпадающего меню создания файлов
     public static final String CREATE_FOLDER_ITEM = "addmenu.item.folder";

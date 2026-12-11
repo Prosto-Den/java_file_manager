@@ -77,16 +77,6 @@ public class CustomLogger
     // приватные методы 
 
     /**
-     * Логгировать сообщение
-     * @param level уровень логгирования
-     * @param message сообщение
-     */
-    private void log(Level level, String message)
-    {
-        logger.log(level, message);
-    }
-
-    /**
      * Логгировать сообщение с форматированием
      * @param level уровень логгирования
      * @param message сообщение
@@ -94,6 +84,18 @@ public class CustomLogger
      */
     private void log(Level level, String message, String... args)
     {
-        logger.log(level, message, args);
+        if (!logger.isLoggable(level))
+            return;
+
+        StackWalker.StackFrame caller =  StackWalker.getInstance().walk(frames -> 
+            frames.filter(frame -> 
+                !frame.getClassName().equals(CustomLogger.class.getName()))
+                .findFirst()
+                .orElse(null));
+        
+        String sourceClass = (caller != null) ? caller.getClassName() : logger.getName();
+        String sourceMethod = (caller != null) ? caller.getMethodName() : "";
+        
+        logger.logp(level, sourceClass, sourceMethod, message, args);
     }
 }

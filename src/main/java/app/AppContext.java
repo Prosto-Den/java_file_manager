@@ -76,7 +76,7 @@ public final class AppContext
             integrationService = new WindowsIntegrationService();
         windowManager = new WindowManager(stage, settingsManager, languageManager);
         contextMenuManager = new ContextMenuManager();
-        LoggerHelper.initLogger(settingsManager.getSettings().settings.loggerSettings);
+        LoggerHelper.initGlobalLogger(settingsManager.getSettings().settings.loggerSettings);
 
         if (OSType.is(OSType.LINUX))
             trashManager = new LinuxTrashManager();

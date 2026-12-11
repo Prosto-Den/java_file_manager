@@ -144,14 +144,38 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
         load(ResourceHandler.getLayout("Panel.fxml"));
         initUI();
 
+        // подписка на изменение локали
         EventBus.subscribe(LocaleChangedEvent.class, this, event -> updateText());
+        // подписка на переход по файловому дереву (изменения текущей директории)
         EventBus.subscribe(PathChangedEvent.class, this, event -> {
             if (event.getFileSystemId().equals(fileSystemId))
                 Platform.runLater(() -> refreshTable());
         });
+        // подписка на изменения в файловой системе (создание/удаление файлов, модификация файлов)
         EventBus.subscribe(FileSystemChanged.class, this, event -> {
             if (fileSystemId.equals(event.getFileSystemId()))
-                Platform.runLater(() -> refreshTable());
+                Platform.runLater(() -> {
+                    refreshTable();
+                    
+                    // далее выделяем файл в таблице, если его имя было получено
+                    // TODO для множества файлов пока не работает (будет выделен только последний)
+                    // надо придумать, как получать и хранить несколько файлов
+                    Path filename = event.getFilename();
+                    if (filename != null)
+                    {
+                        // собираем полный путь к файлу
+                        Path fullPath = getFileSystem().buildPath(filename);
+                        FileData data = getItems().filtered(item -> {
+                            return item.getPath().equals(fullPath);
+                        }).getFirst();
+
+                        if (data != null)
+                        {
+                            getSelectionModel().select(data);
+                            requestFocus();
+                        }
+                    }
+                });
         });
         EventBus.subscribe(FileFilterEvent.class, this, event -> {
             if (event.getFileSystemId().equals(fileSystemId))
@@ -253,22 +277,6 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             FilteredList<FileData> filteredList = new FilteredList<>(tableData, p -> true);
             setItems(filteredList);
             refresh();
-            
-            // после обновления таблицы выделяем только что созданный файл, если такой есть
-            if (newFilePath != null)
-            {
-                FileData file = getItems().filtered(item -> {
-                    return item.filePath().equals(newFilePath);
-                }).getFirst();
-
-                if (file != null)
-                {
-                    scrollTo(file);
-                    getSelectionModel().select(file);
-                    requestFocus();
-                }
-                newFilePath = null;
-            }
         }
     }
 

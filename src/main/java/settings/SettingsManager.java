@@ -28,6 +28,10 @@ public final class SettingsManager
     private AppSettings settings;
     private AppSettings bufferSettings = null; // временные настройки (для того, чтобы сразу не применять изменения с UI)
 
+    /**
+     * Конструктор
+     * @param settingsPath путь к файлу пользовательских настроек
+     */
     public SettingsManager(Path settingsPath)
     {
         LoaderOptions loaderOptions = new LoaderOptions();
@@ -93,6 +97,10 @@ public final class SettingsManager
         }
     }
 
+    /**
+     * Выдать настройки приложения. Если включен режим редактирования, будет выдана копия настроек
+     * @return настройки приложения
+     */
     public AppSettings getSettings() 
     { 
         if (bufferSettings != null)
