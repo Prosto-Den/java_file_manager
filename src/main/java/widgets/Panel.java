@@ -57,8 +57,6 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
     private final StringProperty dirNameProperty; // проперти с именем файла
     private ObservableList<FileData> tableData; // для работы фильтрации придётся сохранять изначальный список файлов
 
-    private Path newFilePath = null;
-
     /**
      * Класс контекста для панели. Служит для передачи данных от панели к контекстному меню
      */
@@ -190,10 +188,6 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
                         data.setPredicate(file -> file.getNameValue().toLowerCase().contains(filter));
                 });
             }
-        });
-        EventBus.subscribe(ExpectNewFileEvent.class, this, event -> {
-            if (fileSystemId.equals(event.getFileSystemId()))
-                newFilePath = event.getPathToFile();
         });
     }
 

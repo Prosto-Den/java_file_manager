@@ -233,11 +233,11 @@ public final class FileSystem
      * операции (true - директория успешно создана, false - создать директорию не вышло), 
      * а в поле second - путь к директории
      */
-    public Pair<Boolean, Path> createFolderInCurrentDirectory()
+    public boolean createFolderInCurrentDirectory()
     {
         String folderName = AppContext.getLanguageManager().getString(StringKeys.NEW_FOLDER_NAME);
         Path path = buildPath(buildFileName(folderName, ""));
-        return Pair.of(FileSystemUtils.createDir(path), path);
+        return FileSystemUtils.createDir(path);
     }
 
     /**
@@ -245,11 +245,11 @@ public final class FileSystem
      * @return объект Pair<Boolean, Path> в котором в полеп first лежит результат выполнения 
      * операции (true - файл успешно создан, false - создать файл не вышло), а в поле second - путь к файлу
      */
-    public Pair<Boolean, Path> createTextFileInCurrentDirectory()
+    public boolean createTextFileInCurrentDirectory()
     {
         String fileName = AppContext.getLanguageManager().getString(StringKeys.NEW_TEXT_FILE_NAME);
         Path path = buildPath(buildFileName(fileName, ".txt"));
-        return Pair.of(FileSystemUtils.createFile(path), path);
+        return FileSystemUtils.createFile(path);
     }
 
     /**
