@@ -30,6 +30,11 @@ public class FolderWatcher implements Runnable
     private volatile boolean isRunning = true;
     private static final CustomLogger logger = new CustomLogger(FolderWatcher.class.getName());
 
+    /**
+     * Конструктор
+     * @param fileSystemId идентификатор файловой системы
+     * @param directory директория, за которой будет наблюдать смотритель
+     */
     public FolderWatcher(UUID fileSystemId, Path directory)
     {
         this.fileSystemId = fileSystemId;

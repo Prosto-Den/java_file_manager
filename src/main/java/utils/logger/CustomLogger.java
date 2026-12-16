@@ -12,18 +12,13 @@ public class CustomLogger
 {
     private final Logger logger;
 
+    /**
+     * Конструктор
+     * @param name имя для логгера. Лучше использовать имя класса, в котором логгер создаётся
+     */
     public CustomLogger(String name)
     {
         logger = Logger.getLogger(name);
-    }
-
-    /**
-     * Логгировать инфомрационное сообщение
-     * @param message текст сообщения
-     */
-    public void info(String message)
-    {
-        log(Level.INFO, message);
     }
 
     /**
@@ -39,29 +34,11 @@ public class CustomLogger
     /**
      * Логгировать предупреждение
      * @param message сообщение
-     */
-    public void warn(String message)
-    {
-        log(Level.WARNING, message);
-    }
-
-    /**
-     * Логгировать предупреждение
-     * @param message сообщение
      * @param args аргументы сообщения
      */
     public void warn(String message, String... args)
     {
         log(Level.WARNING, message, args);
-    }
-
-    /**
-     * Логгировать ошибку
-     * @param message сообщение
-     */
-    public void error(String message)
-    {
-        log(Level.SEVERE, message);
     }
 
     /**

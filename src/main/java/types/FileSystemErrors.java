@@ -1,5 +1,6 @@
 package types;
 
+// TODO не используется, возможно стоит удалить
 public enum FileSystemErrors
 {
     DESKTOP_NOT_SUPPORTED, // Desktop API не поддерживается на данном устройстве

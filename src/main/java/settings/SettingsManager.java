@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 import types.OSType;
+import utils.logger.CustomLogger;
 
 
 // TODO стоит создать ещё один уровень абстракции. Если я откажусь от yaml, класс придётся переделывать (как я уже делал ранее...)
@@ -27,6 +28,7 @@ public final class SettingsManager
     private final Yaml yaml;
     private AppSettings settings;
     private AppSettings bufferSettings = null; // временные настройки (для того, чтобы сразу не применять изменения с UI)
+    private static final CustomLogger logger = new CustomLogger(SettingsManager.class.getName());
 
     /**
      * Конструктор
@@ -59,7 +61,7 @@ public final class SettingsManager
             }
             catch (Exception ex)
             {
-                System.err.println("Не удалось загрузить настройки пользователя");
+                logger.warn("Не удалось загрузить настройки пользователя. Будут применены настрйоки по умолчанию");
                 result = loadDefaultSettings();
             }
         }
@@ -93,7 +95,7 @@ public final class SettingsManager
         }
         catch (IOException ex)
         {
-            System.err.println("Не удалось сохнарить настройки :(");
+            logger.error("Не удалось сохранить настройки :(");
         }
     }
 
@@ -155,14 +157,14 @@ public final class SettingsManager
                 }
                 catch (Exception ex)
                 {
-                    System.err.println("Не удалось загрузить настройки по умолчанию :(");
+                    logger.error("Не удалось загрузить настройки по умолчанию :(");
                 }
             }
         }
         catch (IOException ex)
         {
             // маловероятно, но пускай будет
-            System.err.println("Не удалось загрузить настройки по умолчанию");
+            logger.error("Не удалось загрузить настройки по умолчанию :(");
         }
 
         return null;

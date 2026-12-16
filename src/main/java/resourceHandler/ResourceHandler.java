@@ -22,9 +22,8 @@ public final class ResourceHandler
     private static final String LAYOUTS_PATH = "/layouts";
     private static final String STYLES_PATH = "/styles";
 
-    // Методы для работы с иконками
     /**
-     * Метод для получения иконки
+     * Получить иконку 
      * @param size размер иконки
      * @param iconName имя иконки
      * @return Image, если ресурс для иконки удалось найти, иначе null
@@ -35,6 +34,12 @@ public final class ResourceHandler
         return getIcon(size, iconName.getValue());
     }
 
+    /**
+     * Получить иконку
+     * @param size размер иконки
+     * @param name имя иконки в виде строки
+     * @return Image, если ресурс для иконки удалось найти, иначе null
+     */
     public static @Nullable Image getIcon(IconSize size, String name)
     {
         if (size == null || name == null || name.isBlank())
@@ -80,6 +85,8 @@ public final class ResourceHandler
     {
         return ResourceHandler.class.getResource(buildResourcePath(STYLES_PATH, styleFileName));
     }
+
+    // Приватные методы
 
     /**
      * Построить путь к файлу из ресурсов

@@ -21,7 +21,6 @@ import events.PathChangedEvent;
 import models.StringKeys;
 import utils.i18n.LanguageManager;
 import utils.logger.CustomLogger;
-import utils.Pair;
 
 /**
  * Класс для работы с файловой системой
@@ -37,7 +36,7 @@ public final class FileSystem
     private Deque<Path> backStack;
     private Deque<Path> forwardStack;
 
-    private final CustomLogger logger = new CustomLogger(FileSystem.class.getName());
+    private static final CustomLogger logger = new CustomLogger(FileSystem.class.getName());
 
     /**
      * Общий интерфейс для операций над файлами
@@ -60,7 +59,7 @@ public final class FileSystem
     public FileSystem(UUID id)
     {
         this.id = id;
-        currentPath = FileSystemUtils.getDefaultPath();
+        currentPath = FileSystemUtils.getRootPath();
         backStack = new ArrayDeque<>();
         forwardStack = new ArrayDeque<>();
     }
@@ -72,7 +71,7 @@ public final class FileSystem
     public FileSystem(Path path, UUID id)
     {
         this.id = id;
-        currentPath = FileSystemUtils.isDir(path) ? path : FileSystemUtils.getDefaultPath();
+        currentPath = FileSystemUtils.isDir(path) ? path : FileSystemUtils.getRootPath();
         backStack = new ArrayDeque<>();
         forwardStack = new ArrayDeque<>();
     }

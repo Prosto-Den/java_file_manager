@@ -202,15 +202,9 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             String fileName = fileInfo.getNameValue();
 
             if (fileName.equals(".."))
-            {
                 getFileSystem().goUpTree();
-                refreshTable();
-            }
             else if (FileSystemUtils.isDir(fileInfo.getPath()))
-            {
                 getFileSystem().goDownTree(fileName);
-                refreshTable();
-            }
             else
                 AppContext.getIntegrationService().openFile(fileInfo.getPath());
         }
@@ -233,6 +227,10 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
         fileEditDateColumn.setText(AppContext.getLanguageManager().getString(StringKeys.PANEL_COLUMN_EDIT_DATE));
     }
 
+    /**
+     * Выдать проперти с именем текущей директории
+     * @return проперти с именем текущей директории
+     */
     public StringProperty getCurrentDirProperty()
     {
         return dirNameProperty;
@@ -401,7 +399,7 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             }
 
             /**
-             * Действия при запуске радектирования ячейки
+             * Действия при запуске радактирования ячейки
              */
             @Override
             public void startEdit()
@@ -465,9 +463,7 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             if (newName == null || newName.isBlank() || newName.equals(oldName))
                 return;
 
-            if (getFileSystem().renameFile(oldName, newName))
-                // TODO хотелось бы не перерисовывать всю таблицу, а изменить имя только у этой ячейки
-                refreshTable();
+            getFileSystem().renameFile(oldName, newName);
         });
 
 

@@ -17,6 +17,9 @@ public class ClipboardWatcher
     private final Timeline timeline;
     private boolean lastState = false;
 
+    /**
+     * Конструктор
+     */
     public ClipboardWatcher()
     {
         timeline = new Timeline(new KeyFrame(Duration.millis(300), event -> {
@@ -44,7 +47,6 @@ public class ClipboardWatcher
      */
     public void stop()
     {
-        if (timeline != null)
-            timeline.stop();
+        timeline.stop();
     }
 }
