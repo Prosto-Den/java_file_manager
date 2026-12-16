@@ -106,32 +106,11 @@ public final class FileSystemUtils
 
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(path))
         {
-            return stream.iterator().hasNext();
+            return !stream.iterator().hasNext();
         }
         catch (IOException ex)
         {
             logger.warn("Не удалось создать поток для чтения директории: {0}", ex.getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * Удалить файл/директорию
-     * @param path путь к файлу/директории
-     * @return true, если удалось удалить файл/директорию, иначе false
-     */
-    public static boolean delete(Path path)
-    {
-        try
-        {
-            if (Files.deleteIfExists(path))
-                return true;
-            else
-                return deleteRecursively(path);
-        }
-        catch (IOException ex)
-        {
-            logger.warn("Не удалось удалить: {0}", ex.getMessage());
             return false;
         }
     }
@@ -314,34 +293,33 @@ public final class FileSystemUtils
      * @param path путь к директории
      * @return true, если удалось удалить директорию, иначе false
      */
-    private static boolean deleteRecursively(Path path)
+    public static boolean delete(Path path)
     {
         boolean res = false;
+
+        if (path == null || !isExist(path))
+            return res;
+
         try
         {
-            if (isDir(path) && !isDirEmpty(path))
-            {
-                Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
-                    @Override
-                    public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException
-                    {
-                        Files.delete(file);
-                        return FileVisitResult.CONTINUE;
-                    }
+            Files.walkFileTree(path, new SimpleFileVisitor<Path>() {
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException
+                {
+                    Files.delete(file);
+                    return FileVisitResult.CONTINUE;
+                }
 
-                    @Override
-                    public FileVisitResult postVisitDirectory(Path dir, IOException ex) throws IOException
-                    {
-                        if (ex != null)
-                            throw ex;
+                @Override
+                public FileVisitResult postVisitDirectory(Path dir, IOException ex) throws IOException
+                {
+                    if (ex != null)
+                        throw ex;
 
-                        Files.delete(dir);
-                        return FileVisitResult.CONTINUE;
-                    }
-                });
-            }
-            else
-                Files.delete(path);
+                    Files.delete(dir);
+                    return FileVisitResult.CONTINUE;
+                }
+            });
 
             res = true;
         }
