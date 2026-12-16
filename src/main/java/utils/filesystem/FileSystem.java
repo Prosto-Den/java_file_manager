@@ -21,7 +21,6 @@ import events.PathChangedEvent;
 import models.StringKeys;
 import utils.i18n.LanguageManager;
 import utils.logger.CustomLogger;
-import utils.Pair;
 
 /**
  * Класс для работы с файловой системой
@@ -37,7 +36,7 @@ public final class FileSystem
     private Deque<Path> backStack;
     private Deque<Path> forwardStack;
 
-    private final CustomLogger logger = new CustomLogger(FileSystem.class.getName());
+    private static final CustomLogger logger = new CustomLogger(FileSystem.class.getName());
 
     /**
      * Общий интерфейс для операций над файлами
@@ -60,7 +59,7 @@ public final class FileSystem
     public FileSystem(UUID id)
     {
         this.id = id;
-        currentPath = FileSystemUtils.getDefaultPath();
+        currentPath = FileSystemUtils.getRootPath();
         backStack = new ArrayDeque<>();
         forwardStack = new ArrayDeque<>();
     }
@@ -72,7 +71,7 @@ public final class FileSystem
     public FileSystem(Path path, UUID id)
     {
         this.id = id;
-        currentPath = FileSystemUtils.isDir(path) ? path : FileSystemUtils.getDefaultPath();
+        currentPath = FileSystemUtils.isDir(path) ? path : FileSystemUtils.getRootPath();
         backStack = new ArrayDeque<>();
         forwardStack = new ArrayDeque<>();
     }
@@ -233,11 +232,11 @@ public final class FileSystem
      * операции (true - директория успешно создана, false - создать директорию не вышло), 
      * а в поле second - путь к директории
      */
-    public Pair<Boolean, Path> createFolderInCurrentDirectory()
+    public boolean createFolderInCurrentDirectory()
     {
         String folderName = AppContext.getLanguageManager().getString(StringKeys.NEW_FOLDER_NAME);
         Path path = buildPath(buildFileName(folderName, ""));
-        return Pair.of(FileSystemUtils.createDir(path), path);
+        return FileSystemUtils.createDir(path);
     }
 
     /**
@@ -245,11 +244,11 @@ public final class FileSystem
      * @return объект Pair<Boolean, Path> в котором в полеп first лежит результат выполнения 
      * операции (true - файл успешно создан, false - создать файл не вышло), а в поле second - путь к файлу
      */
-    public Pair<Boolean, Path> createTextFileInCurrentDirectory()
+    public boolean createTextFileInCurrentDirectory()
     {
         String fileName = AppContext.getLanguageManager().getString(StringKeys.NEW_TEXT_FILE_NAME);
         Path path = buildPath(buildFileName(fileName, ".txt"));
-        return Pair.of(FileSystemUtils.createFile(path), path);
+        return FileSystemUtils.createFile(path);
     }
 
     /**

@@ -57,8 +57,6 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
     private final StringProperty dirNameProperty; // проперти с именем файла
     private ObservableList<FileData> tableData; // для работы фильтрации придётся сохранять изначальный список файлов
 
-    private Path newFilePath = null;
-
     /**
      * Класс контекста для панели. Служит для передачи данных от панели к контекстному меню
      */
@@ -144,14 +142,38 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
         load(ResourceHandler.getLayout("Panel.fxml"));
         initUI();
 
+        // подписка на изменение локали
         EventBus.subscribe(LocaleChangedEvent.class, this, event -> updateText());
+        // подписка на переход по файловому дереву (изменения текущей директории)
         EventBus.subscribe(PathChangedEvent.class, this, event -> {
             if (event.getFileSystemId().equals(fileSystemId))
                 Platform.runLater(() -> refreshTable());
         });
+        // подписка на изменения в файловой системе (создание/удаление файлов, модификация файлов)
         EventBus.subscribe(FileSystemChanged.class, this, event -> {
             if (fileSystemId.equals(event.getFileSystemId()))
-                Platform.runLater(() -> refreshTable());
+                Platform.runLater(() -> {
+                    refreshTable();
+                    
+                    // далее выделяем файл в таблице, если его имя было получено
+                    // TODO для множества файлов пока не работает (будет выделен только последний)
+                    // надо придумать, как получать и хранить несколько файлов
+                    Path filename = event.getFilename();
+                    if (filename != null)
+                    {
+                        // собираем полный путь к файлу
+                        Path fullPath = getFileSystem().buildPath(filename);
+                        FileData data = getItems().filtered(item -> {
+                            return item.getPath().equals(fullPath);
+                        }).getFirst();
+
+                        if (data != null)
+                        {
+                            getSelectionModel().select(data);
+                            requestFocus();
+                        }
+                    }
+                });
         });
         EventBus.subscribe(FileFilterEvent.class, this, event -> {
             if (event.getFileSystemId().equals(fileSystemId))
@@ -167,10 +189,6 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
                 });
             }
         });
-        EventBus.subscribe(ExpectNewFileEvent.class, this, event -> {
-            if (fileSystemId.equals(event.getFileSystemId()))
-                newFilePath = event.getPathToFile();
-        });
     }
 
     /**
@@ -184,15 +202,9 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             String fileName = fileInfo.getNameValue();
 
             if (fileName.equals(".."))
-            {
                 getFileSystem().goUpTree();
-                refreshTable();
-            }
             else if (FileSystemUtils.isDir(fileInfo.getPath()))
-            {
                 getFileSystem().goDownTree(fileName);
-                refreshTable();
-            }
             else
                 AppContext.getIntegrationService().openFile(fileInfo.getPath());
         }
@@ -215,6 +227,10 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
         fileEditDateColumn.setText(AppContext.getLanguageManager().getString(StringKeys.PANEL_COLUMN_EDIT_DATE));
     }
 
+    /**
+     * Выдать проперти с именем текущей директории
+     * @return проперти с именем текущей директории
+     */
     public StringProperty getCurrentDirProperty()
     {
         return dirNameProperty;
@@ -253,22 +269,6 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             FilteredList<FileData> filteredList = new FilteredList<>(tableData, p -> true);
             setItems(filteredList);
             refresh();
-            
-            // после обновления таблицы выделяем только что созданный файл, если такой есть
-            if (newFilePath != null)
-            {
-                FileData file = getItems().filtered(item -> {
-                    return item.filePath().equals(newFilePath);
-                }).getFirst();
-
-                if (file != null)
-                {
-                    scrollTo(file);
-                    getSelectionModel().select(file);
-                    requestFocus();
-                }
-                newFilePath = null;
-            }
         }
     }
 
@@ -399,7 +399,7 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             }
 
             /**
-             * Действия при запуске радектирования ячейки
+             * Действия при запуске радактирования ячейки
              */
             @Override
             public void startEdit()
@@ -463,9 +463,7 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             if (newName == null || newName.isBlank() || newName.equals(oldName))
                 return;
 
-            if (getFileSystem().renameFile(oldName, newName))
-                // TODO хотелось бы не перерисовывать всю таблицу, а изменить имя только у этой ячейки
-                refreshTable();
+            getFileSystem().renameFile(oldName, newName);
         });
 
 

@@ -14,8 +14,8 @@ import java.nio.file.Path;
  * */
 public class FileSystemController
 {
-    private static final Map<UUID, FileSystem> instances = new HashMap<>();
-    private static final Map<UUID, FolderWatcher> watchers = new HashMap<>();
+    private static final Map<UUID, FileSystem> instances = new HashMap<>(); // связка UUID с экземпляром файловой системы 
+    private static final Map<UUID, FolderWatcher> watchers = new HashMap<>(); // связка UUID с наблюдателем за директорией
     
     /**
      * Создать файловую систему. После создания будет указывать на корень системы (C:\ у Windows и / у Linux)
@@ -23,7 +23,7 @@ public class FileSystemController
      * */
     public static UUID create()
     {
-        return create(Path.of(""));
+        return create(FileSystemUtils.getRootPath());
     }
 
     /**

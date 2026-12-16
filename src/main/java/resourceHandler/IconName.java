@@ -1,5 +1,6 @@
 package resourceHandler;
 
+// TODO нужен ли?
 /**
  * Имена иконок
  * */

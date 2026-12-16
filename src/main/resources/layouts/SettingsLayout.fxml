@@ -5,12 +5,20 @@
 <?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.collections.FXCollections?>
 
+<!--TODO выровнять котнролы по сетке?-->
 <?import javafx.geometry.Insets?>
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       fx:controller="controllers.SettingsController"
-      prefHeight="400.0" prefWidth="600.0">
+      prefHeight="400.0" prefWidth="600.0"
+      stylesheets="@/styles/generalStyles.css">
+
+    <fx:define>
+        <Insets fx:id="BOTTOM_PADDING" bottom="10"/>
+        <Insets fx:id="RIGHT_PADDING" right="10"/>
+    </fx:define>
 
     <padding>
         <Insets top="10" right="10" bottom="10" left="10"/>
@@ -19,21 +27,17 @@
     <!-- Настройки языка -->
     <GridPane>
         <padding>
-            <Insets bottom="10"/>
+            <fx:reference source="BOTTOM_PADDING"/>
         </padding>
         <!-- Заголовок раздела -->
         <Label text="%settings.language.title" fx:id="languageSettingsTitle" GridPane.rowIndex="0" GridPane.columnIndex="0"
-               GridPane.columnSpan="2" style="-fx-font-weight: bold">
-            <GridPane.margin>
-                <Insets bottom="10"/>
-            </GridPane.margin>
-        </Label>
+               GridPane.columnSpan="2" styleClass="title"/>
 
         <!-- Выбор языка -->
         <Label fx:id="languageLabel" text="%settings.label.language" GridPane.rowIndex="1" GridPane.columnIndex="0"
                GridPane.halignment="RIGHT">
             <GridPane.margin>
-                <Insets right="10"/>
+                <fx:reference source="RIGHT_PADDING"/>
             </GridPane.margin>
         </Label>
 
@@ -45,19 +49,18 @@
 
     <!-- Настройки для Linux -->
     <GridPane fx:id="linuxSettings">
+        <padding>
+            <fx:reference source="BOTTOM_PADDING"/>
+        </padding>
         <!-- заголовок раздела -->
         <Label text="%settings.linux.title" fx:id="linuxSettingsTitle" GridPane.rowIndex="0" GridPane.columnIndex="0"
-               GridPane.columnSpan="2" style="-fx-font-weight: bold">
-            <GridPane.margin>
-                <Insets bottom="10"/>
-            </GridPane.margin>
-        </Label>
+               GridPane.columnSpan="2" styleClass="title"/>
 
         <!-- Настройки используемого терминала -->
         <Label text="%settings.linux.used_terminal" fx:id="linuxUsedTerminalLabel" GridPane.rowIndex="1"
                GridPane.columnIndex="0">
             <GridPane.margin>
-                <Insets right="10"/>
+                <fx:reference source="RIGHT_PADDING"/>
             </GridPane.margin>
         </Label>
         <TextField fx:id="terminalTextField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
@@ -66,20 +69,59 @@
         <!-- Настройки команды открытия файлов -->
         <Label text="%settings.linux.open_command" fx:id="linuxOpenCommandLabel" GridPane.rowIndex="2" GridPane.columnIndex="0">
             <GridPane.margin>
-                <Insets right="10"/>
+                <fx:reference source="RIGHT_PADDING"/>
             </GridPane.margin>
         </Label>
         <TextField fx:id="openCommandTextField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
         <!-- -->
 
-        <!-- Настройки команды перемещеняи в корзину -->
+        <!-- Настройки команды перемещения в корзину -->
          <Label text="%settings.linux.move_to_trash_command" fx:id="linuxMoveToTrashCommandLabel" GridPane.rowIndex="3" GridPane.columnIndex="0">
             <GridPane.margin>
-                <Insets right="10"/>
+                <fx:reference source="RIGHT_PADDING"/>
             </GridPane.margin>
          </Label>
          <TextField fx:id="moveToTrashTextField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
          <!-- -->
+    </GridPane>
+
+    <Separator/>
+
+    <!--Настройки для разработчиков-->
+    <GridPane>
+        <!--Заголовок раздела-->
+        <Label fx:id="developersSettingsTitle" text="%settings.developers.title" GridPane.rowIndex="0" GridPane.columnIndex="0"
+            GridPane.columnSpan="2" styleClass="title"/>
+
+        <!--Выпадающий список с вариантами логгирования-->
+        <Label fx:id="loggerLevelsLabel" text="%settings.developers.logger_levels" GridPane.rowIndex="1" GridPane.columnIndex="0">
+            <GridPane.margin>
+                <fx:reference source="RIGHT_PADDING"/>
+            </GridPane.margin>
+        </Label>
+
+        <ComboBox fx:id="loggerLevelsCombobox" GridPane.rowIndex="1" GridPane.columnIndex="1">
+            <items>
+                <FXCollections fx:factory="observableArrayList">
+                    <String fx:value="OFF"/>
+                    <String fx:value="INFO"/>
+                    <String fx:value="SEVERE"/>
+                    <String fx:value="WARNING"/>
+                    <String fx:value="CONFIG"/>
+                    <String fx:value="FINE"/>
+                    <String fx:value="FINEST"/>
+                    <String fx:value="ALL"/>
+                </FXCollections>
+            </items>
+        </ComboBox>
+
+        <!--Поле ввода пути к файлу с логами-->
+        <Label fx:id="loggerFilePathLabel" text="%settings.developers.logger_filepath_label" GridPane.rowIndex="2" GridPane.columnIndex="0">
+            <GridPane.margin>
+                <fx:reference source="RIGHT_PADDING"/>
+            </GridPane.margin>
+        </Label>
+        <TextField fx:id="loggerFilePathTextField" GridPane.rowIndex="2" GridPane.columnIndex="1" prefWidth="250"/>
     </GridPane>
 
     <!-- Кнопки -->
@@ -88,5 +130,4 @@
         <Button fx:id="applyButton" text="%settings.button.apply" minWidth="80" textAlignment="CENTER"/>
         <Button fx:id="cancelButton" text="%settings.button.cancel" minWidth="80" textAlignment="CENTER"/>
     </HBox>
-
 </VBox>

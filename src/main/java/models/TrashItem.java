@@ -19,6 +19,14 @@ public class TrashItem
     private final StringProperty originalPath; // путь, по которому находился файл до удаления
     private final StringProperty deletionDate; // дата удаления
 
+    /**
+     * Конструктор
+     * @param trashFile физический файл
+     * @param infoFile файл метаданных
+     * @param fileName имя файла
+     * @param originalPath оригинальный путь к файлу
+     * @param deletionDate дата удаления файла
+     */
     public TrashItem(File trashFile, File infoFile, String fileName, String originalPath, String deletionDate)
     {
         this.trashFile = trashFile;

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
+import utils.logger.CustomLogger;
 
 import resourceHandler.StringResourceBundleControl;
 
@@ -38,7 +39,13 @@ public final class LanguageManager
     private List<Language> languages;
     private Language currentLanguage;
     private final String LANGUAGES_FILE = "/languages.yaml";
+    private static final CustomLogger logger = new CustomLogger(LanguageManager.class.getName());
 
+
+    /**
+     * Конструктор
+     * @param settings настройки прилоэения
+     */
     public LanguageManager(AppSettings settings)
     {
         loadLanguages();
@@ -174,8 +181,7 @@ public final class LanguageManager
         }
         catch (IOException ex)
         {
-            // TODO сюда логгирование
-            System.err.println(ex);
+            logger.error("Не удалось загрузить список доступных переводов для приложения");
         }
     }
 }

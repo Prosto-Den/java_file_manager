@@ -62,7 +62,8 @@ public final class WindowManager
             }
             catch (IOException ex)
             {
-                System.err.println("Не удалось загрузить окно настроек");
+                ex.printStackTrace();
+                System.err.println("Не удалось загрузить окно настроек: " +  ex.getMessage());
             }
         }
 

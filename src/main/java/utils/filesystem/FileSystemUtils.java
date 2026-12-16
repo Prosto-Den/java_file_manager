@@ -205,7 +205,7 @@ public final class FileSystemUtils
      * Выдать корень файловой системы (C:\ для Windows и / для Linux)
      * @return Корень системы
      * */
-    public static Path getDefaultPath()
+    public static Path getRootPath()
     {
         if (OSType.is(OSType.WINDOWS))
             return Path.of("C:\\");
@@ -223,7 +223,7 @@ public final class FileSystemUtils
     }
 
     /**
-     * Скопирвоать файл
+     * Скопировать файл
      * @param sourcePath путь к файлу
      * @param destPath новый путь к файлу
      */
@@ -232,6 +232,12 @@ public final class FileSystemUtils
         transferFile(sourcePath, destPath, false);
     }
 
+    /**
+     * Выдать содержимое директории
+     * @param dirPath путь к директории
+     * @param asNames true - выдать содержимое в виде имён, false - в виде абсолютных путей
+     * @return список с содержимым директории
+     */
     public static List<Path> listDirectory(Path dirPath, boolean asNames)
     {
         List<Path> res = new ArrayList<>();
@@ -303,6 +309,11 @@ public final class FileSystemUtils
 
     //TODO директории с большим количеством файлов будут удаляться долго, поэтому
     // удаление надо вынести в отдельный поток + создать окно с индикацией удаления
+    /**
+     * Рекурсивное удаление директории
+     * @param path путь к директории
+     * @return true, если удалось удалить директорию, иначе false
+     */
     private static boolean deleteRecursively(Path path)
     {
         boolean res = false;

@@ -5,7 +5,6 @@ import java.util.logging.SimpleFormatter;
 import java.util.logging.FileHandler;
 import java.util.logging.Level;
 import java.util.logging.ConsoleHandler;
-import java.util.logging.LogManager;
 import java.util.logging.Handler;
 import java.io.IOException;
 
@@ -19,11 +18,14 @@ public class LoggerHelper
      * Проинициализировать глобальный логгер
      * @param loggerSettings настройки логгера
      */
-    public static void initLogger(LoggerSettings loggerSettings) 
+    public static void initGlobalLogger(LoggerSettings loggerSettings) 
     {
-        Logger rootLogger = LogManager.getLogManager().getLogger("");
+        Logger rootLogger = Logger.getLogger("");
         for (Handler handler : rootLogger.getHandlers())
+        {
             rootLogger.removeHandler(handler);
+            handler.close();
+        }
 
         Level level = convertLevel(loggerSettings.level);
         if (level == Level.OFF)

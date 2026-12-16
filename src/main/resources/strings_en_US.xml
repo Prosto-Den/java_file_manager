@@ -52,6 +52,9 @@
     <entry key="settings.linux.used_terminal">Used terminal:</entry>
     <entry key="settings.linux.open_command">Open command:</entry>
     <entry key="settings.linux.move_to_trash_command">Move to trash command:</entry>
+    <entry key="settings.developers.title">For developers</entry>
+    <entry key="settings.developers.logger_levels">Logger levels:</entry>
+    <entry key="settings.developers.logger_filepath_label">Path to log file:</entry>
 
     <entry key="addmenu.item.folder">Folder</entry>
     <entry key="addmenu.item.textfile">Text file</entry>

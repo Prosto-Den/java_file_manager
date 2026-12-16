@@ -24,6 +24,7 @@ import javafx.scene.input.KeyCode;
 import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 
 import events.EventBus;
@@ -37,25 +38,26 @@ public final class AppContext
     private static final String USER_SETTINGS_FILENAME = "user_settings.yaml";
     private static final String LOG_FILENAME = "log.log";
     private static Path appFolder;// папка приложения
-    private static SettingsManager settingsManager;
-    private static LanguageManager languageManager;
-    private static IIntegrationService integrationService;
-    private static WindowManager windowManager;
-    private static ContextMenuManager contextMenuManager;
-    private static ClipboardWatcher clipboardWatcher;
-    private static ITrashManager trashManager;
+    private static SettingsManager settingsManager; // менеджер настроек
+    private static LanguageManager languageManager; // менеджер локалей
+    private static IIntegrationService integrationService; // менеджер интергации с ОС
+    private static WindowManager windowManager; // менеджер окон приложения
+    private static ContextMenuManager contextMenuManager; // менеджер контекстных меню
+    private static ClipboardWatcher clipboardWatcher; // наблюдатель за буфером обмена
+    private static ITrashManager trashManager; // менеджер работы с корзиной
 
     private static final ExecutorService threadPool = Executors.newCachedThreadPool(runnable -> {
         Thread thread = new Thread(runnable);
         thread.setDaemon(true);
         thread.setName("FileManager-Worker-" + thread.threadId());
         return thread;
-    });
+    }); // пул потоков приложения
 
     // TODO пока сойдёт, но если их станет много, надо будет сделать отдельный менеджер
-    private static DataFormat panelDataFormat;
+    private static DataFormat panelDataFormat; // формат для записи данных в буфер обмена
 
-    private static Stage appWindow;
+    private static Stage appWindow; // главное окно приложения
+    private static AtomicBoolean isInit = new AtomicBoolean(false); // флаг для защиты от повторной инициализации. Потокобезопасный
 
     /**
      * Выполнить первичную инициализацию для приложения. Будет определено главное окно приложения, загружены настройки,
@@ -64,29 +66,34 @@ public final class AppContext
      * */
     public static void init(Stage stage)
     {
-        appWindow = stage;
-        appFolder = createAppFolder();
+        if (isInit.compareAndSet(false, true))
+        {
+            appWindow = stage;
+            appFolder = createAppFolder();
         
-        Path settingsPath = appFolder.resolve(USER_SETTINGS_FILENAME);
-        settingsManager = new SettingsManager(settingsPath);
-        languageManager = new LanguageManager(settingsManager.getSettings());
-        if (OSType.is(OSType.LINUX))
-            integrationService = new LinuxIntegrationService(settingsManager.getSettings());
-        else
-            integrationService = new WindowsIntegrationService();
-        windowManager = new WindowManager(stage, settingsManager, languageManager);
-        contextMenuManager = new ContextMenuManager();
-        LoggerHelper.initLogger(settingsManager.getSettings().settings.loggerSettings);
+            Path settingsPath = appFolder.resolve(USER_SETTINGS_FILENAME);
+            settingsManager = new SettingsManager(settingsPath);
+            languageManager = new LanguageManager(settingsManager.getSettings());
 
-        if (OSType.is(OSType.LINUX))
-            trashManager = new LinuxTrashManager();
-        else if (OSType.is(OSType.WINDOWS))
-            trashManager = new WindowsTrashManager();
+            if (OSType.is(OSType.LINUX))
+                integrationService = new LinuxIntegrationService(settingsManager.getSettings());
+            else
+                integrationService = new WindowsIntegrationService();
+            
+            windowManager = new WindowManager(stage, settingsManager, languageManager);
+            contextMenuManager = new ContextMenuManager();
+            LoggerHelper.initGlobalLogger(settingsManager.getSettings().settings.loggerSettings);
 
-        panelDataFormat = new DataFormat("application/panel");
+            if (OSType.is(OSType.LINUX))
+                trashManager = new LinuxTrashManager();
+            else if (OSType.is(OSType.WINDOWS))
+                trashManager = new WindowsTrashManager();
 
-        clipboardWatcher = new ClipboardWatcher();
-        clipboardWatcher.start();
+            panelDataFormat = new DataFormat("application/panel");
+
+            clipboardWatcher = new ClipboardWatcher();
+            clipboardWatcher.start();
+        }
     }
 
     /**

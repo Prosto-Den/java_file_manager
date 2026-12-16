@@ -9,11 +9,11 @@ import java.net.URL;
 
 
 /**
- * Класс дkя управления строковыми ресурсами
+ * Класс для управления строковыми ресурсами
  * */
 public class StringResourceBundleControl extends ResourceBundle.Control
 {
-    private static final String allowedFormat = "xml";
+    private static final String allowedFormat = "xml"; // разрешённый формат файла строковых ресурсов
 
     @Override
     public List<String> getFormats(String baseName)
