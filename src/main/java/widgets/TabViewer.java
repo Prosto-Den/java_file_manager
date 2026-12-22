@@ -48,9 +48,7 @@ public final class TabViewer extends TabPane implements IWidget, ITranslatable
 
     /**
      * Конструктор
-     * @param fileSystemId идентификатор файловой системы. Нужен для создания первой вкладки. Идентификатор можно получить
-     *                     через {@link FileSystemController}
-     * @param helper помощник для связи пути файловой системы с настройками
+     * @param side данные по одной из сторон менеджера
      */
     public TabViewer(AppSettings.SideData side)
     {

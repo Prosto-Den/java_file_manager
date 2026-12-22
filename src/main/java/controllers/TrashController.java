@@ -11,11 +11,13 @@ import javafx.collections.ObservableList;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
+import javafx.stage.Window;
 
 import java.net.URL;
 import java.util.ResourceBundle;
 
 import app.AppContext;
+import utils.ui.AlertBuilder;
 
 import java.util.List;
 
@@ -134,12 +136,13 @@ public class TrashController implements Initializable
         if (selectedItems.isEmpty())
             return;
 
-        // TODO сделать менеджер для предупреждений
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
         LanguageManager langManager = AppContext.getLanguageManager();
-        confirm.setTitle(langManager.getString(StringKeys.ALERT_DELETE_TITLE));
-        confirm.setHeaderText(langManager.getString(StringKeys.ALERT_DELETE_HEADER));
-        confirm.setContentText(langManager.getString(StringKeys.ALERT_DELETE_TEXT));
+        Alert confirm = AlertBuilder.confirm()
+            .setOwner(getWindow())
+            .setTitle(langManager.getString(StringKeys.ALERT_DELETE_TITLE))
+            .setHeaderText(langManager.getString(StringKeys.ALERT_DELETE_HEADER))
+            .setContentText(langManager.getString(StringKeys.ALERT_DELETE_TEXT))
+            .build();
 
         if (confirm.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK)
         {
@@ -167,9 +170,21 @@ public class TrashController implements Initializable
      */
     private void showErrorAlert(String title, String text)
     {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle(title);
-        alert.setContentText(text);
+        Alert alert = AlertBuilder.error()
+            .setOwner(getWindow())
+            .setTitle(title)
+            .setContentText(text)
+            .build();
+
         alert.showAndWait();
+    }
+
+    /**
+     * Получить объект окна
+     * @return объект окна
+     */
+    private Window getWindow()
+    {
+        return trashViewer.getScene().getWindow();
     }
 }
