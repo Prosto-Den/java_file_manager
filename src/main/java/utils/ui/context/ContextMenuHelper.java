@@ -11,41 +11,17 @@ import java.util.Optional;
 import javafx.scene.Node;
 
 /**
- * Класс для работы с контекстным меню
+ * Вспомогательынй класс для работы с контекстным меню
  * */
-public final class ContextMenuManager
+public final class ContextMenuHelper
 {   
-    private ContextMenu panelContextMenu;
-    private static final String PANEL_CONTEXT_MENU = "PanelContextMenu.fxml";
-    private static final String TRASH_CONTEXT_MENU = "TrashContextMenu.fxml";
-
-    /**
-     * Создать контекстное меню для панели или получить его, если оно уже было создано
-     * @return контекстное меню для панели
-     */
-    public ContextMenu createOrGetPanelContextMenu()
-    {
-        if (panelContextMenu == null)
-            panelContextMenu = loadContextMenuLayout(PANEL_CONTEXT_MENU);
-        return panelContextMenu;
-    }
-
-    /**
-     * Создать контекстное меню для корзины
-     * @return контекстное менб для корзины
-     */
-    public ContextMenu createTrashContextMenu()
-    {
-        return loadContextMenuLayout(TRASH_CONTEXT_MENU);
-    }
-
     /**
      * Получить item контекстного меню по его id
      * @param menu контекстное меню
      * @param id идентификатор item
      * @return item контекстного меню, если найдено, иначе null
      */
-    public Optional<MenuItem> getMenuItem(ContextMenu menu, String id)
+    public static Optional<MenuItem> getMenuItem(ContextMenu menu, String id)
     {
         return menu.getItems().stream()
                 .filter(item -> item.getId() != null && item.getId().equals(id))
@@ -57,7 +33,7 @@ public final class ContextMenuManager
      * @param menu контекстное меню
      * @param context конфигурация
      */
-    public void configureContextMenu(ContextMenu menu, IContextMenuConfig context)
+    public static void configureContextMenu(ContextMenu menu, IContextMenuConfig context)
     {
         for (MenuItem item : menu.getItems())
         {
@@ -73,8 +49,6 @@ public final class ContextMenuManager
             if (icon != null)
                 item.setGraphic(icon);
         }
-
-        //setUserData(menu, context.getUserData());
     }
 
 
@@ -83,7 +57,7 @@ public final class ContextMenuManager
      * @param layoutFilename имя файла fxml с разметкой контекстного меню
      * @return шаблон контекстного меню
      */
-    private ContextMenu loadContextMenuLayout(String layoutFilename)
+    public static ContextMenu loadContextMenuLayout(String layoutFilename)
     {
         FXMLLoader loader = new FXMLLoader(ResourceHandler.getLayout(layoutFilename),
                 AppContext.getLanguageManager().getBundle());
@@ -104,7 +78,7 @@ public final class ContextMenuManager
      * @param menu контекстное меню
      * @param userData пользовательские данные
      */
-    private void setUserData(ContextMenu menu, Object userData)
+    public static void setUserData(ContextMenu menu, Object userData)
     {
         for (MenuItem item : menu.getItems())
             if (!(item instanceof SeparatorMenuItem))

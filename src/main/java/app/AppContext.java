@@ -16,7 +16,6 @@ import utils.trash.ITrashManager;
 import utils.trash.LinuxTrashManager;
 import utils.trash.WindowsTrashManager;
 import utils.ui.*;
-import utils.ui.context.ContextMenuManager;
 import watchers.ClipboardWatcher;
 import javafx.scene.input.DataFormat;
 import javafx.scene.input.KeyCode;
@@ -42,7 +41,6 @@ public final class AppContext
     private static LanguageManager languageManager; // менеджер локалей
     private static IIntegrationService integrationService; // менеджер интергации с ОС
     private static WindowManager windowManager; // менеджер окон приложения
-    private static ContextMenuManager contextMenuManager; // менеджер контекстных меню
     private static ClipboardWatcher clipboardWatcher; // наблюдатель за буфером обмена
     private static ITrashManager trashManager; // менеджер работы с корзиной
 
@@ -81,7 +79,6 @@ public final class AppContext
                 integrationService = new WindowsIntegrationService();
             
             windowManager = new WindowManager(stage, settingsManager, languageManager);
-            contextMenuManager = new ContextMenuManager();
             LoggerHelper.initGlobalLogger(settingsManager.getSettings().settings.loggerSettings);
 
             if (OSType.is(OSType.LINUX))
@@ -149,12 +146,6 @@ public final class AppContext
      * @return менеджер окон приложения
      */
     public static WindowManager getWindowManager() { return windowManager; }
-
-    /**
-     * Выдать менеджер контекстного меню
-     * @return менеджер контекстного меню
-     */
-    public static ContextMenuManager getContextMenuManager() { return contextMenuManager; }
 
     /**
      * Получить путь к директории приложения

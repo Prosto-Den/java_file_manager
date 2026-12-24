@@ -128,4 +128,12 @@ public final class AlertBuilder
     {
         return alert;
     }
+
+    /**
+     * Показать alert и дождаться его закрытия
+     */
+    public void showAndWait()
+    {
+        alert.showAndWait();
+    }
 }

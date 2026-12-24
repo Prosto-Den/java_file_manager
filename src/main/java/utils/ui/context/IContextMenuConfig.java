@@ -26,4 +26,10 @@ public abstract class IContextMenuConfig
      * Иначе возвращает иконку
      */
     abstract public Node getActionGraphic(String actionID);
+
+    /**
+     * Выдать имя файла с описанием интерфейса контекстного меню
+     * @return имя файла
+     */
+    abstract public String getLayoutFilename();
 }

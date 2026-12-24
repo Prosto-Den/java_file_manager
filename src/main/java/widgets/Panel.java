@@ -30,6 +30,7 @@ import resourceHandler.IconName;
 import resourceHandler.IconSize;
 import resourceHandler.ResourceHandler;
 import utils.ui.ClipboardUtil;
+import utils.ui.context.ContextMenuHandler;
 import utils.ui.context.IContextMenuConfig;
 import models.ContextMenuItemId;
 import models.FileData;
@@ -57,12 +58,18 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
     private final StringProperty dirNameProperty; // проперти с именем файла
     private ObservableList<FileData> tableData; // для работы фильтрации придётся сохранять изначальный список файлов
 
+    private final ContextMenuHandler menuHandler;
+
     /**
      * Класс контекста для панели. Служит для передачи данных от панели к контекстному меню
      */
     public final class PanelMenuContext extends IContextMenuConfig
     {
-        // TODO переработать на работу с несколькими файлами
+        private final String PANEL_CONTEXT_MENU = "PanelContextMenu.fxml";
+
+        @Override
+        public String getLayoutFilename() { return PANEL_CONTEXT_MENU; }
+
         @Override
         public void executeAction(String actionID)
         {
@@ -70,15 +77,9 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             {
                 case (ContextMenuItemId.OPEN_ITEM) -> {
                     FileData data = getSelectionModel().getSelectedItem();
-                    handleDoubleClick((FileData) data);
+                    handleDoubleClick(data);
                 }
-                case (ContextMenuItemId.COPY_ITEM) -> {
-                    ObservableList<FileData> data = getSelectionModel().getSelectedItems();
-                    List<Path> paths = new ArrayList<>();
-                    for (FileData file : data)
-                        paths.add(file.getPath());
-                    ClipboardUtil.copyToClipboard(paths);
-                }    
+                case (ContextMenuItemId.COPY_ITEM) -> onCopyItem(); 
                 case (ContextMenuItemId.DELETE_ITEM) -> onDeleteItem();
                 case (ContextMenuItemId.MOVE_TO_TRASH_ITEM) -> onMoveToTrashItem();
                 case (ContextMenuItemId.OPEN_IN_TERMINAL_ITEM) -> {
@@ -96,10 +97,19 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
         {
             switch (actionID)
             {
+                // TODO возможно refresh больше не нужен
                 case (ContextMenuItemId.REFRESH_ITEM) : return true;
                 case (ContextMenuItemId.OPEN_IN_TERMINAL_ITEM) :
                 case (ContextMenuItemId.OPEN_ITEM) : 
-                case (ContextMenuItemId.RENAME_ITEM) : return getSelectionModel().getSelectedItems().size() == 1;
+                case (ContextMenuItemId.RENAME_ITEM) : {
+                    List<FileData> data = getSelectionModel().getSelectedItems();
+                    boolean result = data.size() == 1;
+
+                    if (actionID.equals(ContextMenuItemId.OPEN_IN_TERMINAL_ITEM))
+                        result &= FileSystemUtils.isDir(data.getFirst().getPath());
+                    
+                    return result;
+                } 
                 default : return getSelectionModel().getSelectedItem() != null;
             }
         }
@@ -107,19 +117,13 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
         @Override
         public Node getActionGraphic(String actionID)
         {
-            if (actionID.equals(ContextMenuItemId.OPEN_ITEM))
+            List<FileData> data = getSelectionModel().getSelectedItems();
+            if (actionID.equals(ContextMenuItemId.OPEN_ITEM) && data.size() == 1)
             {
-                Object rawFileData = getUserData();
-                if (rawFileData != null &&  rawFileData instanceof FileData)
-                {
-                    FileData fileData = (FileData) rawFileData;
-                    if (fileData != null)
-                    {
-                        Image image = FileSystemUtils.isDir(fileData.getPath()) ? ResourceHandler.getIcon(IconSize.SMALL, IconName.OPEN_FOLDER) :
+                FileData file = data.getFirst();
+                Image image = FileSystemUtils.isDir(file.getPath()) ? ResourceHandler.getIcon(IconSize.SMALL, IconName.OPEN_FOLDER) :
                                 ResourceHandler.getIcon(IconSize.SMALL, IconName.OPEN_FILE);
-                        return image != null ? new ImageView(image) : null;
-                    }
-                }
+                return image != null ? new ImageView(image) : null;
             }
 
             return null;
@@ -142,8 +146,11 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
         load(ResourceHandler.getLayout("Panel.fxml"));
         initUI();
 
+        menuHandler = new ContextMenuHandler(new PanelMenuContext());
+
         // подписка на изменение локали
         EventBus.subscribe(LocaleChangedEvent.class, this, event -> updateText());
+
         // подписка на переход по файловому дереву (изменения текущей директории)
         EventBus.subscribe(PathChangedEvent.class, this, event -> {
             if (event.getFileSystemId().equals(fileSystemId))
@@ -175,6 +182,8 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
                     }
                 });
         });
+
+        // подписка на ввод значения в поисковую строку
         EventBus.subscribe(FileFilterEvent.class, this, event -> {
             if (event.getFileSystemId().equals(fileSystemId))
             {
@@ -311,6 +320,18 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
         for (FileData data : files)
             if (!data.getNameValue().equals(AppContext.getLanguageManager().getString(StringKeys.FILEVIEWER_ROW_BACK)))
                 FileSystemUtils.delete(data.getPath());
+    }
+
+    /**
+     * Действия при копировании файлов
+     */
+    private void onCopyItem()
+    {
+        ObservableList<FileData> data = getSelectionModel().getSelectedItems();
+        List<Path> paths = new ArrayList<>();
+        for (FileData file : data)
+            paths.add(file.getPath());
+        ClipboardUtil.copyToClipboard(paths);
     }
 
     /**
@@ -492,17 +513,17 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             row.setOnContextMenuRequested(event -> {
                 FileData data = row.getItem();
                 
-                if (data != null && data.getNameValue().equals(AppContext.getLanguageManager().getString(StringKeys.FILEVIEWER_ROW_BACK)))
+                if (data != null)
                 {
+                    if (data.getNameValue().equals(AppContext.getLanguageManager().getString(StringKeys.FILEVIEWER_ROW_BACK)))
+                    {
+                        event.consume();
+                        return;
+                    }
+                    getSelectionModel().select(data);
+                    menuHandler.getMenu().show(row, event.getScreenX(), event.getScreenY());
                     event.consume();
-                    return;
                 }
-                getSelectionModel().select(data);
-                ContextMenu contextMenu = AppContext.getContextMenuManager().createOrGetPanelContextMenu();
-                AppContext.getContextMenuManager().configureContextMenu(contextMenu, new PanelMenuContext());
-
-                contextMenu.show(row, event.getScreenX(), event.getScreenY());
-                event.consume();
             });
 
             // Настраиваем поведение при двойном щелчке ЛКМ

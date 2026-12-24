@@ -10,7 +10,6 @@ import javafx.scene.Node;
 import javafx.collections.ObservableList;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
-import javafx.scene.control.ContextMenu;
 import javafx.stage.Window;
 
 import java.net.URL;
@@ -25,6 +24,7 @@ import models.ContextMenuItemId;
 import models.StringKeys;
 import models.TrashItem;
 import utils.i18n.LanguageManager;
+import utils.ui.context.ContextMenuHandler;
 import utils.ui.context.IContextMenuConfig;
 
 
@@ -43,15 +43,18 @@ public class TrashController implements Initializable
     @FXML
     private TableColumn<TrashItem, String> dateColumn;
 
+    private ContextMenuHandler menuHandler;
+
     /**
      * Конфигурация контекстного меню
      * TrashMenuContext
      */
     private class TrashMenuContext extends IContextMenuConfig
     {
-        public TrashMenuContext()
-        {
-        }
+        private final String TRASH_CONTEXT_MENU = "TrashContextMenu.fxml";
+
+        @Override
+        public String getLayoutFilename() { return TRASH_CONTEXT_MENU; }
 
         @Override
         public void executeAction(String actionID)
@@ -86,22 +89,12 @@ public class TrashController implements Initializable
 
         trashViewer.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 
-        createContextMenu();
-
+        menuHandler = new ContextMenuHandler(new TrashMenuContext());
+        trashViewer.setContextMenu(menuHandler.getMenu());
         refreshTable();
     }
 
     // Приватные методы
-    
-    /**
-     * Создать контекстное меню
-     */
-    private void createContextMenu()
-    {
-        ContextMenu contextMenu = AppContext.getContextMenuManager().createTrashContextMenu();
-        AppContext.getContextMenuManager().configureContextMenu(contextMenu, new TrashMenuContext());
-        trashViewer.setContextMenu(contextMenu);
-    }
 
     /**
      * Действие при нажатии на кнопку "Восстановить"
@@ -120,8 +113,10 @@ public class TrashController implements Initializable
         if (anyError)
         {
             LanguageManager langManager = AppContext.getLanguageManager();
-            showErrorAlert(langManager.getString(StringKeys.ALERT_RESTORE_ERROR_TITLE),
-                    langManager.getString(StringKeys.ALERT_RESTORE_ERROR_TEXT));
+            AlertBuilder.error()
+                .setTitle(langManager.getString(StringKeys.ALERT_RESTORE_ERROR_TITLE))
+                .setContentText(langManager.getString(StringKeys.ALERT_RESTORE_ERROR_TEXT))
+                .showAndWait();
         }
 
         refreshTable();
@@ -162,7 +157,6 @@ public class TrashController implements Initializable
         trashViewer.setItems(FXCollections.observableArrayList(items));
     }
 
-    // TODO вынести в отдельный менеджер предупреждающих сообщений
     /**
      * Показать предупреждающее сообщение
      * @param title заголовок сообщения

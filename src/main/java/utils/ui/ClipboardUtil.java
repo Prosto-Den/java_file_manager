@@ -50,6 +50,11 @@ public final class ClipboardUtil
             for (File file : clipboard.getFiles())
             {
                 Path destFile = path.resolve(file.getName());
+                /* TODO добавить настройки поведения
+                Копировать ли файл, если в текущей директории уже есть файл с таким именем?
+                Например, добавлять в конец цифру в скобочках?
+                Или ничего не делать
+                 */
                 FileSystemUtils.copyFile(file.toPath(), destFile);
             }
         }
