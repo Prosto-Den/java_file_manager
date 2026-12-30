@@ -69,7 +69,7 @@ public final class App extends Application
         catch (IOException ex)
         {
             CustomLogger logger = new CustomLogger(getClass().getName());
-            logger.error("Не удалось загрузить приложение :( {0}", ex.toString());
+            logger.error("Не удалось загрузить приложение :( {0}", ex.getMessage());
         }
     }
 }

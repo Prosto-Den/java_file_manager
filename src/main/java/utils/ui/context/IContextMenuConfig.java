@@ -25,7 +25,7 @@ public abstract class IContextMenuConfig
      * @return Возвращает Null, если не удалось получить информацию о файле или если для переданного действия нужно оставить иконку из fxml файла. 
      * Иначе возвращает иконку
      */
-    abstract public Node getActionGraphic(String actionID);
+    public Node getActionGraphic(String actionID) { return null; }
 
     /**
      * Выдать имя файла с описанием интерфейса контекстного меню

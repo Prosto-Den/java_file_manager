@@ -597,7 +597,7 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
             Dragboard dragBoard = startDragAndDrop(TransferMode.ANY);
             ClipboardContent content = new ClipboardContent();
             content.putFiles(filesToDrag);
-            content.put(AppContext.getPanelDataFormat(), fileSystemID);
+            content.put(AppContext.getDataFormats().panelData, fileSystemID);
             dragBoard.setContent(content);
 
             event.consume();
@@ -607,9 +607,9 @@ public final class Panel extends TableView<FileData> implements IWidget, ITransl
         setOnDragOver(event -> {
             Dragboard dragBoard = event.getDragboard();
 
-            if (dragBoard.hasFiles() && dragBoard.hasContent(AppContext.getPanelDataFormat()))
+            if (dragBoard.hasFiles() && dragBoard.hasContent(AppContext.getDataFormats().panelData))
             {
-                UUID sourceFileSystemId = (UUID) dragBoard.getContent(AppContext.getPanelDataFormat());
+                UUID sourceFileSystemId = (UUID) dragBoard.getContent(AppContext.getDataFormats().panelData);
                 // проверяем, что сейчас курсор находится над другой панелью. Тогда разрешаем завершение перетаскивания
                 if (sourceFileSystemId != null && !sourceFileSystemId.equals(fileSystemID))
                     event.acceptTransferModes(TransferMode.COPY_OR_MOVE);

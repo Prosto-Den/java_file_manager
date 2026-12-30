@@ -4,77 +4,48 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.image.Image?>
-
+<?import widgets.IconMenuItem?>
 
 <ContextMenu xmlns="http://javafx.com/javafx"
              xmlns:fx="http://javafx.com/fxml">
     <items>
         <!--Кнопка "Открыть"-->
-        <MenuItem fx:id="openMenuItem" text="%contextmenu.item.open">
-            <graphic>
-                <ImageView>
-                    <!-- В коде иконку будем менять в зависимости от файла, но по умолчанию тоже выставим -->
-                    <Image url="@/icons/16x16/open_file.png"/>
-                </ImageView>
-            </graphic>
-        </MenuItem>
+        <IconMenuItem fx:id="openMenuItem"
+                      text="%contextmenu.item.open"
+                      icon="/icons/16x16/open_file.png"/>
 
         <!--Кнопка "Открыть в терминале"-->
-        <MenuItem fx:id="openInTerminalMenuItem" text="%contextmenu.item.openInTerminal">
-            <graphic>
-                <ImageView>
-                    <Image url="@/icons/16x16/terminal.png"/>
-                </ImageView>
-            </graphic>
-        </MenuItem>
+        <IconMenuItem fx:id="openInTerminalMenuItem"
+                      text="%contextmenu.item.openInTerminal"
+                      icon="/icons/16x16/terminal.png"/>
 
         <!--Кнопка "Скопировать"-->
-        <MenuItem fx:id="copyMenuItem" text="%contextmenu.item.copy">
-            <graphic>
-                <ImageView>
-                    <Image url="@/icons/16x16/copy.png"/>
-                </ImageView>
-            </graphic>
-        </MenuItem>
+        <IconMenuItem fx:id="copyMenuItem" 
+                      text="%contextmenu.item.copy"
+                      icon="/icons/16x16/copy.png"/>
 
         <!-- Кнопка "Переименовать" -->
-         <MenuItem fx:id="renameMenuItem" text="%contextmenu.item.rename">
-            <graphic>
-                <ImageView>
-                    <Image url="@/icons/16x16/rename.png"/>
-                </ImageView>
-            </graphic>
-         </MenuItem>
+         <IconMenuItem fx:id="renameMenuItem" 
+                       text="%contextmenu.item.rename"
+                       icon="/icons/16x16/rename.png"/>
 
         <SeparatorMenuItem/>
 
         <!--Кнопка "Обновить"-->
-        <MenuItem fx:id="refreshMenuItem" text="%contextmenu.item.refresh">
-            <graphic>
-                <ImageView>
-                    <Image url="@/icons/16x16/refresh.png"/>
-                </ImageView>
-            </graphic>
-        </MenuItem>
+        <IconMenuItem fx:id="refreshMenuItem" 
+                      text="%contextmenu.item.refresh"
+                      icon="/icons/16x16/refresh.png"/>
 
         <SeparatorMenuItem/>
 
         <!--Кнопка "Удалить"-->
-        <MenuItem fx:id="deleteMenuItem" text="%contextmenu.item.delete">
-            <graphic>
-                <ImageView>
-                    <Image url="@/icons/16x16/delete.png"/>
-                </ImageView>
-            </graphic>
-        </MenuItem>
+        <IconMenuItem fx:id="deleteMenuItem" 
+                      text="%contextmenu.item.delete"
+                      icon="/icons/16x16/delete.png"/>
 
         <!--Кнопка "Переместить в корзину"-->
-        <MenuItem fx:id="moveToTrashMenuItem" text="%contextmenu.item.moveToTrash">
-            <graphic>
-                <ImageView>
-                    <Image url="@/icons/16x16/trash.png"/>
-                </ImageView>
-            </graphic>
-        </MenuItem>
+        <IconMenuItem fx:id="moveToTrashMenuItem" 
+                      text="%contextmenu.item.moveToTrash"
+                      icon="/icons/16x16/trash.png"/>
     </items>
 </ContextMenu>

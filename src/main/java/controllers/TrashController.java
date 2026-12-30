@@ -35,15 +35,15 @@ import utils.ui.context.IContextMenuConfig;
 public class TrashController implements Initializable
 {
     @FXML 
-    private TableView<TrashItem> trashViewer;
+    private TableView<TrashItem> trashViewer; // таблица с файлами корзины
     @FXML
-    private TableColumn<TrashItem, String> nameColumn;
+    private TableColumn<TrashItem, String> nameColumn; // колонка с именем файла
     @FXML
-    private TableColumn<TrashItem, String> pathColumn;
+    private TableColumn<TrashItem, String> pathColumn; // колонка с физическим путём к файлу
     @FXML
-    private TableColumn<TrashItem, String> dateColumn;
+    private TableColumn<TrashItem, String> dateColumn; // колонка с датой удаления
 
-    private ContextMenuHandler menuHandler;
+    private ContextMenuHandler menuHandler; // вспомогательный класс для контекстного меню
 
     /**
      * Конфигурация контекстного меню
@@ -71,12 +71,6 @@ public class TrashController implements Initializable
         public boolean isActionEnabled(String actionID)
         {
             return true;
-        }
-
-        @Override
-        public Node getActionGraphic(String actionID)
-        {
-            return null;
         }
     }
 
@@ -155,22 +149,6 @@ public class TrashController implements Initializable
     {
         List<TrashItem> items = AppContext.getTrashManager().getTrashItems();
         trashViewer.setItems(FXCollections.observableArrayList(items));
-    }
-
-    /**
-     * Показать предупреждающее сообщение
-     * @param title заголовок сообщения
-     * @param text текст сообщения
-     */
-    private void showErrorAlert(String title, String text)
-    {
-        Alert alert = AlertBuilder.error()
-            .setOwner(getWindow())
-            .setTitle(title)
-            .setContentText(text)
-            .build();
-
-        alert.showAndWait();
     }
 
     /**

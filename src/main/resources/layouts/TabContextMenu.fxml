@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.image.Image?>
+<?import widgets.IconMenuItem?>
+
+<ContextMenu xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml">
+    <items>
+        <!--Кнопка "Скопировать путь"-->
+        <IconMenuItem fx:id="copyPathitem" 
+                      text="%contextmenu.item.copyPath" 
+                      icon="/icons/16x16/copy.png"/>
+
+        <!--TODO найти иконку для дублирования -->
+        <!-- Дублировать вкладку вправо-->
+        <IconMenuItem fx:id="duplicateTabToRightItem"
+                      text="%contextmenu.item.duplicateTab.right"
+                      icon="/icons/16x16/add.png"/>
+
+        <!-- Дублировать вкладку влево-->
+        <IconMenuItem fx:id="duplicateTabToLeftItem"
+                      text="%contextmenu.item.duplicateTab.left"
+                      icon="/icons/16x16/add.png"/>
+
+        <SeparatorMenuItem/>
+
+        <!--Кнопка "Закрыть" -->
+        <IconMenuItem fx:id="closeTabitem"
+                      text="%contextmenu.item.close"
+                      icon="/icons/16x16/delete.png"/>
+    </items>
+</ContextMenu>

@@ -17,7 +17,6 @@ import utils.trash.LinuxTrashManager;
 import utils.trash.WindowsTrashManager;
 import utils.ui.*;
 import watchers.ClipboardWatcher;
-import javafx.scene.input.DataFormat;
 import javafx.scene.input.KeyCode;
 
 import java.nio.file.Path;
@@ -25,8 +24,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-
+import models.DataFormats;
 import events.EventBus;
+
 
 /**
  * Вспомогательный класс приложения. Хранит общую для приложения информацию, отвечает за работу с модальными окнами
@@ -51,9 +51,7 @@ public final class AppContext
         return thread;
     }); // пул потоков приложения
 
-    // TODO пока сойдёт, но если их станет много, надо будет сделать отдельный менеджер
-    private static DataFormat panelDataFormat; // формат для записи данных в буфер обмена
-
+    private static DataFormats dataFormats;
     private static Stage appWindow; // главное окно приложения
     private static AtomicBoolean isInit = new AtomicBoolean(false); // флаг для защиты от повторной инициализации. Потокобезопасный
 
@@ -86,7 +84,7 @@ public final class AppContext
             else if (OSType.is(OSType.WINDOWS))
                 trashManager = new WindowsTrashManager();
 
-            panelDataFormat = new DataFormat("application/panel");
+            dataFormats = new DataFormats();
 
             clipboardWatcher = new ClipboardWatcher();
             clipboardWatcher.start();
@@ -163,7 +161,7 @@ public final class AppContext
      * Получить формат данных для сохранения контента в буфере обмена
      * @return формат данных
      */
-    public static DataFormat getPanelDataFormat() {return panelDataFormat;}
+    public static DataFormats getDataFormats() {return dataFormats;}
 
     /**
      * Получить менеджер работы с корзиной

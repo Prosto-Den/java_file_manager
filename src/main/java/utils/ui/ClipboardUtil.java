@@ -32,6 +32,13 @@ public final class ClipboardUtil
         clipboard.setContent(content);
     }
 
+    public static void copyToClipboard(String str)
+    {
+        ClipboardContent content = new ClipboardContent();
+        content.putString(str);
+        clipboard.setContent(content);
+    }
+
     /**
      * Проверить есть ли содержимое в буфере обмена
      * @return true, если есть, иначе false

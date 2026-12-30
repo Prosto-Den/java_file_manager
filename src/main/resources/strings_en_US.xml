@@ -28,6 +28,10 @@
     <entry key="contextmenu.item.rename">Rename</entry>
     <entry key="contextmenu.item.restore">Restore</entry>
     <entry key="contextmenu.item.deletePermanently">Delete permanently</entry>
+    <entry key="contextmenu.item.copyPath">Copy path</entry>
+    <entry key="contextmenu.item.close">Close</entry>
+    <entry key="contextmenu.item.duplicateTab.right">Duplicate tab to right</entry>
+    <entry key="contextmenu.item.duplicateTab.left">Duplicate tab to left</entry>
 
     <!-- Go back -->
     <entry key="fileviewer.row.back">..</entry>

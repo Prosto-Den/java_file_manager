@@ -108,9 +108,8 @@ public class FolderWatcher implements Runnable
         finally
         {
             cleanup();
+            logger.info("[Watcher]: Поток полностью завершил работу для папки: {0}", directory.toString());
         }
-
-        logger.info("[Watcher]: Поток полностью завершил работу для папки: {0}", directory.toString());
     }
 
     /**

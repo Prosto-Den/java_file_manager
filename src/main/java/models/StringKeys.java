@@ -28,6 +28,9 @@ public class StringKeys
     public static final String CONTEXT_MENU_MOVE_TO_TRASH_ITEM = "contextmenu.item.moveToTrash";
     public static final String CONTEXT_MENU_RESTORE_ITEM = "contextmenu.item.restore";
     public static final String CONTEXT_MENU_DELETE_PERMANENTLY_ITEM = "contextmenu.item.deletePermanently";
+    public static final String CONTEXT_MENU_COPY_PATH_ITEM = "contextmenu.item.copyPath";
+    public static final String CONTEXT_MENU_CLOSE_ITEM = "contextmenu.item.close";
+    public static final String CONTEXT_MENU_DUPLICATE_TAB_ITEM = "contextmenu.item.duplicateTab";
 
     // "Назад"
     public static final String FILEVIEWER_ROW_BACK = "fileviewer.row.back";

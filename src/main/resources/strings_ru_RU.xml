@@ -31,6 +31,10 @@
     <entry key="contextmenu.item.rename">Переименовать</entry>
     <entry key="contextmenu.item.restore">Восстановить</entry>
     <entry key="contextmenu.item.deletePermanently">Удалить навсегда</entry>
+    <entry key="contextmenu.item.copyPath">Скопировать путь</entry>
+    <entry key="contextmenu.item.close">Закрыть</entry>
+    <entry key="contextmenu.item.duplicateTab.right">Дублировать вкладку вправо</entry>
+    <entry key="contextmenu.item.duplicateTab.left">Дублировать вкладку влево</entry>
 
     <!--Текст для ряда "назад"-->
     <entry key="fileviewer.row.back">..</entry>

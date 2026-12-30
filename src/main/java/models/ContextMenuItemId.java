@@ -14,4 +14,8 @@ public final class ContextMenuItemId
     public static final String RENAME_ITEM = "renameMenuItem";
     public static final String RESTORE_ITEM = "restoreMenuItem";
     public static final String DELETE_PERMANENTLY_ITEM = "deletePermanentlyMenuItem";
+    public static final String COPY_PATH_ITEM = "copyPathItem";
+    public static final String CLOSE_ITEM = "closeTabitem";
+    public static final String DUPLICATE_TO_RIGHT_ITEM = "duplicateTabToRightItem";
+    public static final String DUPLICATE_TO_LEFT_ITEM = "duplicateTabToLeftItem";
 }
